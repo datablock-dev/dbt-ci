@@ -49,20 +49,20 @@
         },
         "boto3": {
             "hashes": [
-                "sha256:a39a4d09ee47ab9a12e1dccf14b184d6002c5ae699d9205fda119aac69910119",
-                "sha256:afb34bb96846a60ee4fb054777272e442838a0997050205b67c3d7dc7255abdd"
+                "sha256:80d1c0e1df3194d3c4ef1cddec3eaa9a1cb05ac8b3d71f4551ee817334c6ca3a",
+                "sha256:ecd7ced3f141b2cbab6cfcf57184f6e4c1ce80983df2c0a89af6bf7902934caf"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==1.44.11"
+            "version": "==1.44.17"
         },
         "botocore": {
             "hashes": [
-                "sha256:9d7944b8c7f66c775756ae2ec26a4b903fa5c6f0aad1b58bf0d89e0a85913425",
-                "sha256:9e5684e0cccc012ac2eb6db0bbf89617af3f369251aa89b02193789007c043d3"
+                "sha256:52d58a57c30c460fd167c6548327636cb1c9f03e99a0a9194827589d5e843a57",
+                "sha256:9988f00452e58376f2836b27af8572747f14ac00a873b3f4132efeac9c0a12a0"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.44.13"
+            "version": "==1.44.19"
         },
         "certifi": {
             "hashes": [
