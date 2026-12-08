@@ -45,7 +45,7 @@ above, and Python 3.14 on dbt-core 1.12, the first release that supports it.
 older minor version, pin it alongside dbt-ci, e.g. `pip install dbt-ci 'dbt-core~=1.11.0'`.
 
 The published Docker images are tagged per dbt-core version (`dbt-1.10.23`, `dbt-1.11.17`,
-`dbt-1.12.7`); `latest` tracks the newest supported minor version.
+`dbt-1.12.8`); `latest` tracks the newest supported minor version.
 
 ## Docker image
 
@@ -53,15 +53,15 @@ Each release is also published to `ghcr.io/datablock-dev/dbt-ci`, with dbt-ci as
 entrypoint and every extra installed:
 
 ```bash
-docker run --rm ghcr.io/datablock-dev/dbt-ci:dbt-1.12.7 --help
+docker run --rm ghcr.io/datablock-dev/dbt-ci:dbt-1.12.8 --help
 ```
 
-Use `<dbt-ci version>-dbt-<dbt-core version>` (e.g. `1.26.0-dbt-1.12.7`) to pin a release;
+Use `<dbt-ci version>-dbt-<dbt-core version>` (e.g. `1.26.0-dbt-1.12.8`) to pin a release;
 the `dbt-<dbt-core version>` tags and `latest` move with each release. The image doesn't
 include a dbt adapter, so add yours on top:
 
 ```dockerfile
-FROM ghcr.io/datablock-dev/dbt-ci:dbt-1.12.7
+FROM ghcr.io/datablock-dev/dbt-ci:dbt-1.12.8
 RUN pip install --no-cache-dir "dbt-bigquery~=1.12.0"
 ```
 
