@@ -102,8 +102,8 @@ and pushes it to `ghcr.io/datablock-dev/dbt-ci` with the job's `GITHUB_TOKEN`:
 
 | Tag | Points at |
 |-----|-----------|
-| `dbt-<dbt-core version>`, e.g. `dbt-1.12.7` | The latest dbt-ci release on that dbt-core version, overwritten by each release |
-| `<dbt-ci version>-dbt-<dbt-core version>`, e.g. `1.26.0-dbt-1.12.7` | That release, never overwritten |
+| `dbt-<dbt-core version>`, e.g. `dbt-1.12.8` | The latest dbt-ci release on that dbt-core version, overwritten by each release |
+| `<dbt-ci version>-dbt-<dbt-core version>`, e.g. `1.26.0-dbt-1.12.8` | That release, never overwritten |
 | `latest` | The newest supported dbt-core minor version |
 
 Each image is checked with `dbt-ci --version` (it must report the release) and
