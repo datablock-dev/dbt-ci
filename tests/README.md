@@ -49,7 +49,7 @@ is skipped unless `DBT_CI_E2E_DBT_BINARY` points at one that can run DuckDB. CI 
 cover dbt v2:
 
 ```bash
-python -m venv /tmp/dbt-v2 && /tmp/dbt-v2/bin/pip install "dbt==2.0.12"
+python -m venv /tmp/dbt-v2 && /tmp/dbt-v2/bin/pip install "dbt==2.0.14"
 DBT_CI_E2E_DBT_BINARY=/tmp/dbt-v2/bin/dbt pytest tests/e2e/test_dbt_versions.py
 ```
 
@@ -62,7 +62,7 @@ opens an issue. To pick the same versions locally:
 ```bash
 python .github/scripts/latest_release.py dbt-core --below 2   # e.g. 1.13.0rc1
 python .github/scripts/latest_release.py dbt-core --from 2    # e.g. 2.0.0rc10
-python .github/scripts/latest_release.py dbt                  # e.g. 2.0.11
+python .github/scripts/latest_release.py dbt                  # e.g. 2.0.14
 ```
 
 `test_seed_only_change.py` runs `init`, `ephemeral create` and `run` for a PR that only adds
