@@ -316,7 +316,7 @@ class CLIArgs(TypedDict):
 ###########################################
 #   Dependency graph structures for lineage analysis
 ###########################################
-type RunModes = Literal["all", "seeds", "models", "tests", "snapshots"]
+type RunModes = Literal["all", "seeds", "models", "tests", "snapshots", "sources"]
 
 type DependencyGraphNodeType = Literal[
     "model", "macro", "source", "seed", "snapshot", "test", "exposure", "unit_test"
@@ -360,6 +360,10 @@ class DependencyGraphNode(TypedDict):
     compiled_code: Optional[str]
     # dbt's checksum of the node's code; absent for macros and older caches
     checksum: NotRequired[Optional[str]]
+    # Sources only: what dbt's source: selector needs, and the freshness rules to check
+    package_name: NotRequired[Optional[str]]
+    source_name: NotRequired[Optional[str]]
+    freshness: NotRequired[Optional[dict[str, Any]]]
     config: Config
     columns: Set[str]
     materialized: Optional[DBTMaterialized]
@@ -521,6 +525,8 @@ MODE_MAPPING: dict[RunModes, Optional[str]] = {
     "models": "run",
     "tests": "test",
     "snapshots": "snapshot",
+    # `dbt source freshness`; run_nodes maps the step to its two-word command
+    "sources": "freshness",
 }
 
 REVERSE_MODE_MAPPING: dict[Optional[str], RunModes] = {v: k for k, v in MODE_MAPPING.items()}

@@ -70,7 +70,10 @@ SCHEMA: dict[str, dict] = {
     "run": {
         "type": "section",
         "fields": {
-            "nodes": {"type": "enum", "choices": ["all", "models", "seeds", "snapshots", "tests"]},
+            "nodes": {
+                "type": "enum",
+                "choices": ["all", "models", "seeds", "snapshots", "tests", "sources"],
+            },
             "downstream-depth": {"aliases": ["downstream_depth"], "type": "int"},
             "filters": {
                 "type": "list_of_enum",

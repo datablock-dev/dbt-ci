@@ -7,6 +7,7 @@ from itertools import chain
 from typing import cast
 from dbt_ci.graph.dependency_graph import DbtGraph
 from dbt_ci.commands.run.explain import explain_selection
+from dbt_ci.commands.run.freshness import sources
 from dbt_ci.commands.run.retry import get_retries, resolve_retry_command, run_results_marker
 from dbt_ci.commands.run.selection import UserSelection
 from dbt_ci.errors import DbtCommandError
@@ -36,6 +37,11 @@ logger = logging.getLogger(__name__)
 # dbt runs both data tests and unit tests (dbt >= 1.8) with `dbt test`
 TEST_TYPES: list[DependencyGraphNodeType] = ["test", "unit_test"]
 
+# A step runs the dbt command it is named after, unless it is listed here
+STEP_COMMANDS: dict[str, list[str]] = {"freshness": ["source", "freshness"]}
+# Steps `dbt retry` cannot resume; a retry reruns their command instead
+NOT_RESUMABLE = {"freshness"}
+
 
 def run_nodes(
     args: Namespace,
@@ -47,6 +53,9 @@ def run_nodes(
 ) -> None:
     """
     Build the selected seeds, snapshots, models and tests in order, stopping at a failure.
+
+    `--mode sources` instead checks the freshness of the sources the change touches. It is
+    not part of `all`: a source's freshness depends on its loader, not on the change.
 
     reasons (from init's cache) explains why each changed node is in the run;
     user_selection (from --select / --exclude) narrows what each step builds.
@@ -63,6 +72,7 @@ def run_nodes(
         "run": models,
         "test": tests,
         "snapshot": snapshots,
+        "freshness": sources,
     }
 
     for command in run_order:
@@ -104,19 +114,23 @@ def run_nodes(
             logger.info(f"No resolvable selectors for {command}, skipping...")
             continue
 
+        dbt_command = STEP_COMMANDS.get(command, [command])
         run_step(
-            args, resolve_dbt_commands([cast(str, command), "--select", " ".join(selectors)], args)
+            args,
+            resolve_dbt_commands([*dbt_command, "--select", " ".join(selectors)], args),
+            resumable=command not in NOT_RESUMABLE,
         )
         logger.info(f"\n✅ Successfully ran {len(nodes_to_run)} {REVERSE_MODE_MAPPING[command]}(s)")
 
 
-def run_step(args: Namespace, command_args: list[str]) -> None:
+def run_step(args: Namespace, command_args: list[str], resumable: bool = True) -> None:
     """
     Run one step's dbt command, retrying it up to --retries times if it fails.
 
     A retry runs `dbt retry`, which reruns only the nodes that errored, failed or were
     skipped. If the failed command wrote no run_results.json of its own, there is
-    nothing for dbt retry to resume, so the command itself runs again instead.
+    nothing for dbt retry to resume, so the command itself runs again instead. A step
+    that is not resumable, such as `dbt source freshness`, always reruns its command.
     """
     retries = get_retries(args)
     step_marker = run_results_marker(args)
@@ -132,7 +146,9 @@ def run_step(args: Namespace, command_args: list[str]) -> None:
         except DbtCommandError as e:
             if attempt == retries:
                 raise
-            if run_results_marker(args) != step_marker:
+            if not resumable:
+                what = "it, as dbt retry cannot resume this command"
+            elif run_results_marker(args) != step_marker:
                 command_args = resolve_retry_command(args)
                 what = "its failed and skipped nodes with dbt retry"
             else:
