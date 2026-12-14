@@ -4,7 +4,8 @@ End-to-end check of `run --mode sources`, which runs `dbt source freshness`.
 The production build loads a seed whose rows were loaded in 2020, and a source points at
 it. The feature branch gives that source a freshness rule, so `init` sees the source as
 changed and `run --mode sources` checks it: an error_after rule fails the run, a
-warn_after rule only warns.
+warn_after rule only warns. The rule and loaded_at_field go under the source's config,
+which dbt-core reads from 1.10 and dbt v2 requires.
 
 Like test_dbt_versions, it is opt-in and runs against whichever dbt and runner the
 environment selects (see dbt_env).
@@ -45,7 +46,8 @@ sources:
     tables:
       - name: orders
         identifier: orders_raw
-        loaded_at_field: loaded_at{rule}
+        config:
+          loaded_at_field: loaded_at{rule}
 """
 
 
@@ -150,7 +152,7 @@ def init_and_run(repo: Path, tmp_path: Path) -> subprocess.CompletedProcess:
 def test_stale_source_fails_the_run(tmp_path: Path):
     """An error_after rule the data breaks fails `run --mode sources`."""
     repo = make_project(
-        tmp_path, "\n        freshness:\n          error_after: {count: 1, period: day}"
+        tmp_path, "\n          freshness:\n            error_after: {count: 1, period: day}"
     )
     run = init_and_run(repo, tmp_path)
     run_output = output(run)
@@ -161,7 +163,7 @@ def test_stale_source_fails_the_run(tmp_path: Path):
 def test_warn_after_only_warns(tmp_path: Path):
     """A warn_after rule reports the stale source without failing the run."""
     repo = make_project(
-        tmp_path, "\n        freshness:\n          warn_after: {count: 1, period: day}"
+        tmp_path, "\n          freshness:\n            warn_after: {count: 1, period: day}"
     )
     run = init_and_run(repo, tmp_path)
     run_output = output(run)
