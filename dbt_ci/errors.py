@@ -56,8 +56,11 @@ class DbtCommandError(DbtCiError):
 
 def get_subcommand(command: list[str]) -> str:
     """Return the dbt subcommand of an invocation, skipping any entrypoint or `dbt` prefix."""
-    for arg in command:
+    for index, arg in enumerate(command):
         if arg.startswith("-") or arg == "dbt" or "/" in arg:
             continue
+        # `dbt source freshness` is the one two-word command dbt-ci runs
+        if arg == "source" and command[index + 1 : index + 2] == ["freshness"]:
+            return "source freshness"
         return arg
     return "command"

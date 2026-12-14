@@ -92,7 +92,7 @@ inputs:
 
   # run
   mode:
-    description: "What `run` builds: `all` (default), `models`, `seeds`, `snapshots` or `tests`."
+    description: "What `run` builds: `all` (default), `models`, `seeds`, `snapshots` or `tests`; `sources` checks source freshness instead (not part of `all`)."
     required: false
     default: ""
   downstream-depth:

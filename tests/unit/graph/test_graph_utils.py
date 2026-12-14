@@ -89,6 +89,31 @@ class TestGetSelectors:
         }
         assert get_selectors(graph, ["model.demo.x"]) == ["x"]
 
+    def test_selects_sources_with_the_source_method(self):
+        """dbt's fqn method does not match sources, so they use source:<pkg>.<source>.<table>."""
+        graph = {
+            "source": {
+                "source.demo.raw.orders": {
+                    "id": "source.demo.raw.orders",
+                    "name": "orders",
+                    "resource_type": "source",
+                    "fqn": ["demo", "staging", "raw", "orders"],
+                    "package_name": "demo",
+                    "source_name": "raw",
+                },
+                "source.demo.raw.items": {
+                    "id": "source.demo.raw.items",
+                    "name": "items",
+                    "resource_type": "source",
+                    "fqn": ["demo", "raw", "items"],
+                },
+            }
+        }
+        assert get_selectors(graph, ["source.demo.raw.orders", "source.demo.raw.items"]) == [
+            "source:demo.raw.orders",
+            "source:demo.raw.items",
+        ]
+
     def test_skips_unknown_nodes(self):
         """An unresolvable id is dropped rather than emitting a broken selector."""
         assert get_selectors(COLLIDING_GRAPH, ["model.demo.absent"]) == []

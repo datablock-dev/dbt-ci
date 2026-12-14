@@ -114,7 +114,7 @@ class TestResolveRetryCommand:
 class TestRunStep:
     """Test running one step with retries."""
 
-    def run(self, outcomes, retries, wrote_results=True):
+    def run(self, outcomes, retries, wrote_results=True, resumable=True):
         """
         Run a step whose dbt commands succeed or fail in turn, and return the commands run.
 
@@ -139,7 +139,7 @@ class TestRunStep:
             ),
             patch("dbt_ci.commands.run.run.record_run_times") as record,
         ):
-            run_step(Namespace(retries=retries), list(COMMAND))
+            run_step(Namespace(retries=retries), list(COMMAND), resumable=resumable)
         assert record.call_count == len(executed)
         return executed
 
@@ -168,3 +168,7 @@ class TestRunStep:
         A step that fails before running any node, say on a connection error, is rerun.
         """
         assert self.run([False, True], retries=1, wrote_results=False) == ["run", "run"]
+
+    def test_reruns_a_command_dbt_retry_cannot_resume(self):
+        """dbt retry cannot resume source freshness, so its command runs again."""
+        assert self.run([False, True], retries=1, resumable=False) == ["run", "run"]

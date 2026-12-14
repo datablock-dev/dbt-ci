@@ -129,7 +129,7 @@
       "properties": {
         "nodes": {
           "type": "string",
-          "enum": ["all", "models", "seeds", "snapshots", "tests"],
+          "enum": ["all", "models", "seeds", "snapshots", "tests", "sources"],
           "default": "all",
           "description": "Node types to run (default: all)."
         },

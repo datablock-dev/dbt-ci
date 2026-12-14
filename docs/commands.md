@@ -135,7 +135,7 @@ dbt-ci run --dbt-project-dir dbt --mode models
 
 | Flag | Aliases | Env Var(s) | Default | Description |
 |------|---------|-----------|---------|-------------|
-| `--mode` | `-m`, `--nodes`, `-n` | `DBT_NODES` | `all` | What to run: `all`, `models`, `seeds`, `snapshots`, `tests` |
+| `--mode` | `-m`, `--nodes`, `-n` | `DBT_NODES` | `all` | What to run: `all`, `models`, `seeds`, `snapshots`, `tests`, or `sources` to check source freshness (not part of `all`). See [Checking source freshness](#checking-source-freshness) |
 | `--downstream-depth` | | `DBT_DOWNSTREAM_DEPTH` | Full graph | How many levels of downstream dependencies to include (dbt's `model+N`) |
 | `--filters` | `-f` | `DBT_RUN_FILTERS` | `None` | Only run the tests that depend on one of these resource types (repeatable, choices: `models`, `seeds`, `snapshots`, `tests`). E.g. `--mode tests -f snapshots` runs only the tests that read a snapshot |
 | `--select` | `-s` | `DBT_RUN_SELECT` | `None` | Only build changed nodes (and what they affect) that also match these dbt selectors (repeatable). See [Narrowing a run](#narrowing-a-run) |
@@ -144,6 +144,28 @@ dbt-ci run --dbt-project-dir dbt --mode models
 | `--retries` | | `DBT_RUN_RETRIES` | `0` | Retry a failed step up to this many times with `dbt retry`, which reruns only the nodes that errored, failed or were skipped. See [Retrying failed steps](#retrying-failed-steps) |
 
 With `--mode all`, the steps run in dependency order: **seeds → snapshots → models → tests**, so models built on a changed snapshot read its new state and tests run once everything they check exists. The test step runs both data tests and dbt unit tests (dbt ≥ 1.8).
+
+### Checking source freshness
+
+`--mode sources` runs [`dbt source freshness`](https://docs.getdbt.com/reference/commands/source)
+on the sources the pull request touches:
+
+```bash
+dbt-ci run --mode sources
+```
+
+- It checks every source that changed itself (a new freshness rule or `loaded_at_field`,
+  say) and every source a changed node reads, directly or further up.
+- Sources without a `warn_after` or `error_after` rule are left out and logged, since
+  dbt has nothing to check for them.
+- A source past its `error_after` fails the run; one past only its `warn_after` is
+  reported and the run passes, as with dbt itself.
+- `--select` and `--exclude` narrow the sources as they do any other step. `--filters`
+  and `--downstream-depth` don't apply.
+- It is not part of `--mode all`. A source's freshness depends on whatever loads it, not
+  on the pull request, so it runs only when asked for, usually as its own CI step.
+- With `--retries`, a failed freshness check reruns the whole command: `dbt retry`
+  cannot resume `dbt source freshness`.
 
 ### Limiting blast radius
 

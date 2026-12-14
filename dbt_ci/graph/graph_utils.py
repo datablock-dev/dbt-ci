@@ -337,7 +337,8 @@ def get_selectors(dependency_graph: DependencyGraph, node_ids: list[str]) -> lis
     dbt has no `unique_id:` selector method, so the node's fqn path is used instead
     ("demo.staging.customers"). That is unambiguous across packages, whereas the bare
     name dbt-ci used to pass matches every node sharing it - selecting a vendored
-    package's model alongside your own.
+    package's model alongside your own. Sources are the exception: dbt's fqn method does
+    not match them, so they are selected with `source:<package>.<source>.<table>`.
     """
     selectors: list[str] = []
     for node_id in node_ids:
@@ -349,10 +350,26 @@ def get_selectors(dependency_graph: DependencyGraph, node_ids: list[str]) -> lis
             continue
 
         fqn = node.get("fqn")
-        if fqn:
+        if node.get("resource_type") == "source":
+            selectors.append(get_source_selector(node_id, node))
+        elif fqn:
             selectors.append(".".join(fqn))
         else:
-            # Sources and any node without an fqn fall back to their name.
+            # Any other node without an fqn falls back to its name.
             selectors.append(node["name"])
 
     return selectors
+
+
+def get_source_selector(node_id: str, node: DependencyGraphNode) -> str:
+    """
+    Return the `source:` selector for a source, qualified by its package.
+
+    The unique_id ("source.<package>.<source>.<table>") stands in when the graph has no
+    package or source name for it.
+    """
+    package_name = node.get("package_name")
+    source_name = node.get("source_name")
+    if package_name and source_name:
+        return f"source:{package_name}.{source_name}.{node['name']}"
+    return f"source:{node_id.split('.', 1)[-1]}"

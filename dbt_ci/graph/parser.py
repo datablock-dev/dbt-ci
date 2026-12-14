@@ -161,6 +161,11 @@ def generate_dependency_graph(manifest_file: DBTManifest) -> DependencyGraph:
             },
             "upstream_dependencies": skeleton_dependencies_structure(),
         }
+        if node_type == "source":
+            node = dependency_graph[node_type][key]
+            node["package_name"] = full_item.get("package_name")
+            node["source_name"] = full_item.get("source_name")
+            node["freshness"] = source_freshness(full_item, config)
 
         append_depends_on_nodes(
             dependency_graph=dependency_graph,
@@ -205,6 +210,19 @@ def generate_dependency_graph(manifest_file: DBTManifest) -> DependencyGraph:
     append_upstream_dependencies(dependency_graph, manifest_file)
 
     return dependency_graph
+
+
+def source_freshness(full_item: Mapping[str, Any], config: Any) -> dict[str, Any] | None:
+    """
+    Return a source's freshness rules, which `run --mode sources` checks.
+
+    dbt-core up to 1.9 writes the resolved rules on the source itself; later versions
+    also keep them in its config, which is read when the top-level key is absent.
+    """
+    freshness = full_item.get("freshness")
+    if freshness is None and isinstance(config, Mapping):
+        freshness = config.get("freshness")
+    return dict(freshness) if isinstance(freshness, Mapping) else None
 
 
 def normalize_patch_path(patch_path: str | None) -> str | None:

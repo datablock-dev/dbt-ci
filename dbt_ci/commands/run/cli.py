@@ -23,13 +23,17 @@ from dbt_ci.commands.run.index import run
             "seeds",
             "snapshots",
             "tests",
+            "sources",
             # "analyses" --> Not yet supported
         ],
         case_sensitive=False,
     ),
     default="all",
     callback=make_config_callback("DBT_RUN_NODES"),
-    help="Run mode for dbt-ci (default: all)",
+    help=(
+        "Run mode for dbt-ci (default: all). 'sources' runs dbt source freshness on the "
+        "changed sources and the sources changed nodes read; 'all' leaves it out."
+    ),
 )
 @click.option(
     "--downstream-depth",

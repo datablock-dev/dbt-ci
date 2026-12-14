@@ -28,6 +28,11 @@ class TestDbtCommandError:
         """Prefixes such as 'dbt', a binary path or global flags are skipped."""
         assert str(DbtCommandError(command, returncode=1)) == "dbt run failed with exit code 1"
 
+    def test_names_source_freshness(self):
+        """dbt source freshness is named by both words."""
+        error = DbtCommandError(["dbt", "source", "freshness", "--select", "x"], returncode=1)
+        assert str(error) == "dbt source freshness failed with exit code 1"
+
     def test_detail_without_exit_code(self):
         """An in-process failure has no exit code, only dbt's own message."""
         assert str(DbtCommandError(["ls"], detail="boom")) == "dbt ls failed: boom"
