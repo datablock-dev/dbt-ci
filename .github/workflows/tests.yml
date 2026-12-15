@@ -97,7 +97,7 @@ jobs:
     - name: Install dbt v2 in its own environment
       run: |
         python -m venv "$RUNNER_TEMP/dbt-v2"
-        "$RUNNER_TEMP/dbt-v2/bin/pip" install "dbt==2.0.14"
+        "$RUNNER_TEMP/dbt-v2/bin/pip" install "dbt==2.0.20"
         "$RUNNER_TEMP/dbt-v2/bin/dbt" --version
 
     - name: Install dbt-core 1.x in its own environment
@@ -138,7 +138,7 @@ jobs:
 
     - name: Build dbt images
       run: |
-        docker build -t dbt-ci-e2e:v2 --build-arg DBT_PACKAGES="dbt==2.0.14" tests/e2e/docker
+        docker build -t dbt-ci-e2e:v2 --build-arg DBT_PACKAGES="dbt==2.0.20" tests/e2e/docker
         docker build -t dbt-ci-e2e:v1 --build-arg DBT_PACKAGES="dbt-core==1.12.8 dbt-duckdb" tests/e2e/docker
         docker run --rm dbt-ci-e2e:v2 --version
         docker run --rm dbt-ci-e2e:v1 --version
