@@ -49,20 +49,20 @@
         },
         "boto3": {
             "hashes": [
-                "sha256:ce56e9005d56212cfc99b19a19c762d4bf21cf2a282db3a9762d10acf3e2ea2c",
-                "sha256:d8fbe5594a579a03c796b0639ee73186c625c7ed631b157294fce5aa7c1d5bc7"
+                "sha256:b9d0a13ee218f57a56d29d179af3d1f32b44ee60780cab62594648bb99a881eb",
+                "sha256:dca529420c690925ab33b4ff2e1e73902800ffd2dc97a2306f9c00685d14b2cd"
             ],
             "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.1"
+            "version": "==1.45.7"
         },
         "botocore": {
             "hashes": [
-                "sha256:61c8dfd2c779b772305c3abb41f070424215eec602fb6ef2449ae5843982c3e4",
-                "sha256:7f9ce313e76d13cd78b6f32ad4de12e8e4e9d025f31c29df97dfd12ee688bda9"
+                "sha256:5f17347946d1d13293c2ffba1b8c3ea614adf7a1e55f15190db1325527f05464",
+                "sha256:af24fc2f48b7219ebf327d277c0f1be9bced28151f8a3635e98a5c3c8f4f48b6"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.45.5"
+            "version": "==1.45.8"
         },
         "certifi": {
             "hashes": [
@@ -437,7 +437,7 @@
                 "sha256:f9c18c710877eb0207015c39cc5bb13d923072e3410fa21c0f8dbccd78ca4ef7",
                 "sha256:fe98363c62de07fa9ac1644432df4981eeefede15d14284b75dd365493b0a4dd"
             ],
-            "markers": "python_version >= '3.9' and python_full_version != '3.9.0' and python_full_version != '3.9.1'",
+            "markers": "python_version >= '3.9' and python_full_version not in '3.9.0, 3.9.1'",
             "version": "==51.0.1"
         },
         "daff": {
@@ -536,22 +536,22 @@
                 "grpc"
             ],
             "hashes": [
-                "sha256:38799a020795873a0292d5a0a9d427639f35d817c42e43d67de06c7cfe4b4b4c",
-                "sha256:e6566c90684b200da451f0a6ea18b4d398092e09f166349447a7144b61a843a7"
+                "sha256:5904871e1779d85dbf44768ec8f3927c736816bc4a18ad824e2aa18e9e91623f",
+                "sha256:5bd3274bbd7fdb4c4d0cf423da10afa0b9aa100d012cc4921757e1b74ee2eb9a"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.46.1"
+            "version": "==2.46.2"
         },
         "google-auth": {
             "extras": [
                 "pyopenssl"
             ],
             "hashes": [
-                "sha256:726e51026e783101621746efabc8331ab2bf5551dd752e18f9f3af5f7e1a694f",
-                "sha256:c42e7b4d62e15881fd41c222faa23b282c50b49814402c06f1dbe19619505606"
+                "sha256:98b2b03bdd951e643512e34d3da528c1a7af85d4d2fead61512c3f5a89a3b944",
+                "sha256:f16b9bebc3ce358cbc1196d2ce052c8aad0742a0ab869ec07f85de586abb6058"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.63.6"
+            "version": "==2.63.7"
         },
         "google-cloud-bigquery": {
             "hashes": [
@@ -563,19 +563,20 @@
         },
         "google-cloud-core": {
             "hashes": [
-                "sha256:7d7765d08529ae82eb94c5f0409787c6c195d9de950bb0aadf08d3d5c4ab5f4f",
-                "sha256:a8b3202f00dcb3114b6bffe3490e234be443bb653f9fd79cd54bc29122cdf191"
+                "sha256:d4e66eff6820044cf239ee5782eaa3f21f39833fab8061c2ac811141efbbd23a",
+                "sha256:e89f2fc35ceae247803940c17fec20ee447a270f4f945a1d44c708c392adf49b"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.9.1"
+            "version": "==2.9.2"
         },
         "google-cloud-storage": {
             "hashes": [
-                "sha256:8183cf425375554640bfa42e5af2017f416cabf04998d79603ca892bbea31eb4",
-                "sha256:d75c8222b753427ee46e9d57277e0fea27be2934b6e6be2ebd90600c98a43401"
+                "sha256:18ca009b2b2d620a392651b66417d52e8111a6a14ecfdf5374f237d3463bca14",
+                "sha256:dd34504c126b0bbbd6111b2377dd61aa338a95d31347b523a644821a1b634467"
             ],
+            "index": "pypi",
             "markers": "python_version >= '3.10'",
-            "version": "==3.18.1"
+            "version": "==3.18.2"
         },
         "google-crc32c": {
             "hashes": [
@@ -616,11 +617,11 @@
         },
         "google-resumable-media": {
             "hashes": [
-                "sha256:f43d15e6a7f818f762eaead0f369c551f8275a4179c9d6225d0d259f49b87b5d",
-                "sha256:febd83686752799661b4de575f0b993c5c25c349a5362556fc4d7be164056a37"
+                "sha256:295299bf590682f1bdeb381cec845e3c95c04b1efa7c118342c2fca2d47b2d38",
+                "sha256:e00ecb2af9297fcd49a5b5fd444130f62b3b239f93ced529d61c0046d022e0af"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==2.11.0"
+            "version": "==2.11.1"
         },
         "googleapis-common-protos": {
             "hashes": [
@@ -1067,11 +1068,11 @@
         },
         "opentelemetry-api": {
             "hashes": [
-                "sha256:070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9",
-                "sha256:d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5"
+                "sha256:8d740299afccbd592fce4e3b37cb48f5f4719ed1ace5415b6e5db9654725ad16",
+                "sha256:fabde235081afc2c5a5203d5df75e15297720295c423a6258ac729b60d6ac15e"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==1.46.1"
+            "version": "==1.46.2"
         },
         "orderly-set": {
             "hashes": [
@@ -1700,11 +1701,11 @@
         },
         "s3transfer": {
             "hashes": [
-                "sha256:5a95b3b2406d40a141aaecc970015a4121fa7a34f6645284066cae069d1fa0e3",
-                "sha256:9c2dbe1969cf080cbe1da01a99e96875c790dd4c98cfcc87b6f78a88b7b1d34b"
+                "sha256:0b4f8516a5dda809eba31d0838da0222a267363f9d7666fb7f8e03aeed69790f",
+                "sha256:7678443a7355e24cf8ccd23626211aa95080518465c5a89e8b2e74e3989e40bb"
             ],
             "markers": "python_version >= '3.10'",
-            "version": "==0.19.4"
+            "version": "==0.19.5"
         },
         "six": {
             "hashes": [
