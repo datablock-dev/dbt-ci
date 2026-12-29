@@ -321,8 +321,16 @@ the event when such a run should behave like a deploy:
 - uses: datablock-dev/dbt-ci@v1
   with:
     profile: production
-    event: ${{ github.event_name == 'workflow_dispatch' && 'push' || '' }}
+    event: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 'push' || '' }}
+    commands: |
+      init
+      run
+      finalize
 ```
+
+`event: push` applies the `push` block whatever branch the run is on, and anyone who starts
+a run can pick the branch. The check on `github.ref` keeps a manual run on another branch
+from publishing over the production state.
 
 Anywhere else, pass `--event push` or set `DBT_CI_EVENT: push`. Every command logs the
 profile and the event it applied, and `finalize` warns when the config file has an

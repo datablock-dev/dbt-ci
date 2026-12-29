@@ -5,8 +5,9 @@ import os
 
 import click
 
-from dbt_ci.cli.config.context import Layer, unapplied_layers
-from dbt_ci.cli.config.parser import config_event, config_provenance
+from dbt_ci.cli.config.context import Layer, applied_profile, unapplied_layers
+from dbt_ci.cli.config.parser import config_event
+from dbt_ci.utilities.ci_event import run_kind
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,8 @@ def explain_missing_destination() -> None:
         return
     message = f"Nothing was uploaded: this run has no --artifacts-uri. {reason}"
     logger.warning(message)
-    if os.environ.get("GITHUB_ACTIONS") == "true":
+    # An annotation follows --log-level like the log line it repeats
+    if os.environ.get("GITHUB_ACTIONS") == "true" and logger.isEnabledFor(logging.WARNING):
         # The log of a green step stays folded; an annotation shows on the run's page
         escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         click.echo(f"::warning title=dbt-ci finalize::{escaped}")
@@ -39,12 +41,17 @@ def _missed_setting() -> str | None:
     ctx = click.get_current_context(silent=True)
     if ctx is None:
         return None
-    layers = unapplied_layers(ctx, ARTIFACTS_URI_KEY)
-    selected = config_provenance(ctx)["profile"]
+    selected = applied_profile(ctx)
     event, event_reason = config_event(ctx) or (None, "")
+    layers = unapplied_layers(ctx, ARTIFACTS_URI_KEY)
+    if ctx.params.get("event") == "none":
+        # This asks for no event block, so missing one is what was wanted
+        layers = [layer for layer in layers if layer.event is None]
+    elif kind := event or run_kind():
+        # Another event's block is not for this run: a push doesn't miss a pull request's
+        layers = [layer for layer in layers if layer.event in (None, kind)]
 
-    # `--event none` asks for no event block, so missing one is what was wanted
-    if event_reason and event is None and ctx.params.get("event") != "none":
+    if event_reason and event is None:
         blocks = [layer for layer in layers if layer.event and layer.profile in (None, selected)]
         if blocks:
             events = " or ".join(sorted({f"--event {layer.event}" for layer in blocks}))
@@ -54,10 +61,7 @@ def _missed_setting() -> str | None:
                 "DBT_CI_EVENT)."
             )
     if selected is None:
-        profiles = [layer for layer in layers if layer.profile and layer.event in (None, event)]
-        if not event_reason:
-            # Only profiles have `on:` blocks, so the event was never looked at
-            profiles = [layer for layer in layers if layer.profile]
+        profiles = [layer for layer in layers if layer.profile]
         if profiles:
             return (
                 f"The config file sets it under {_join(profiles)}, but no profile is "

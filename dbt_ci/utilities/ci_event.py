@@ -88,15 +88,7 @@ def detect_event(
     patterns) when any are given, and otherwise only when it is to the default branch.
     """
     env = os.environ if env is None else env
-    for detector in (
-        _github,
-        _gitlab,
-        _azure,
-        _bitbucket,
-        _circleci,
-        _buildkite,
-        _jenkins,
-    ):
+    for detector in _DETECTORS:
         found = detector(env)
         if found is None:
             continue
@@ -125,6 +117,17 @@ def detect_event(
             )
         return CiEvent(PUSH, f"{provider} push to the default branch '{branch}'")
     return CiEvent(None, "no CI system detected")
+
+
+def run_kind(env: Mapping[str, str] | None = None) -> str | None:
+    """
+    Return what the CI system says the run is: pull-request, push, schedule or None.
+
+    Unlike detect_event, a push counts whatever its branch, and so does a pushed tag.
+    """
+    env = os.environ if env is None else env
+    found = next((found for detector in _DETECTORS if (found := detector(env))), None)
+    return found[1] if found else None
 
 
 def _trigger(env: Mapping[str, str]) -> str:
@@ -266,6 +269,9 @@ def _jenkins(env: Mapping[str, str]) -> Detected | None:
     if env.get("CHANGE_ID"):
         return "Jenkins", PULL_REQUEST, None, None
     return "Jenkins", PUSH, env.get("BRANCH_NAME") or None, None
+
+
+_DETECTORS = (_github, _gitlab, _azure, _bitbucket, _circleci, _buildkite, _jenkins)
 
 
 def _git_default_branch() -> str | None:

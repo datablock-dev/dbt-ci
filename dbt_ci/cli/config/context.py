@@ -25,6 +25,18 @@ class Layer:
         return " in ".join(part for part in (event, profile) if part) or "the top level"
 
 
+def applied_profile(ctx: click.Context) -> str | None:
+    """
+    Return the profile whose settings apply, or None without one.
+
+    A profile recorded by init that the config file doesn't define is ignored when the
+    file is loaded, so it doesn't count.
+    """
+    selected = config_provenance(ctx)["profile"]
+    defined = {profile for profile, _, _ in settings_layers(ctx)}
+    return selected if selected in defined else None
+
+
 def log_config_context() -> None:
     """
     Log the profile and the event the running command's settings were resolved for.
@@ -36,9 +48,10 @@ def log_config_context() -> None:
     if ctx is None:
         return
     provenance = config_provenance(ctx)
-    if provenance["profile"]:
+    profile = applied_profile(ctx)
+    if profile:
         recorded = " (recorded by init)" if provenance["profile_inherited"] else ""
-        logger.info(f"Config profile: {provenance['profile']}{recorded}")
+        logger.info(f"Config profile: {profile}{recorded}")
     if provenance["event"]:
         name, reason = provenance["event"]
         logger.info(f"Event: {name or 'none'} ({reason})")
@@ -50,11 +63,10 @@ def unapplied_layers(ctx: click.Context, config_key: str) -> list[Layer]:
 
     config_key is the flat name of the setting, e.g. DBT_FINALIZE_ARTIFACTS_URI.
     """
-    selected = config_provenance(ctx)["profile"]
+    selected = applied_profile(ctx)
     event = (config_event(ctx) or (None, ""))[0]
     return [
         Layer(profile, block)
         for profile, block, flat in settings_layers(ctx)
-        if flat.get(config_key) not in (None, "")
-        and not (profile in (None, selected) and block in (None, event))
+        if config_key in flat and not (profile in (None, selected) and block in (None, event))
     ]
