@@ -480,3 +480,32 @@ def config_provenance(ctx) -> dict[str, Any]:
 def config_event(ctx: click.Context | None) -> tuple[str | None, str] | None:
     """Return the event (name, reason) the config was resolved for, or None if it wasn't."""
     return ctx.meta.get(_CTX_EVENT_KEY) if ctx is not None else None
+
+
+def settings_layers(ctx: click.Context) -> list[tuple[str | None, str | None, dict[str, Any]]]:
+    """
+    Return the config file's layers as (profile, event, flat settings), applied or not.
+
+    The top level has neither a profile nor an event; its `on:` blocks have no profile.
+    Values that count as not set, such as a ${VAR} that is set but empty, are left out.
+    """
+    loaded = ctx.meta.get(_CTX_RAW_KEY)
+    if loaded is None:
+        return []
+    _, raw = loaded
+    layers: list[tuple[str | None, str | None, dict[str, Any]]] = []
+    for profile, body in [(None, raw), *(raw.get("profiles") or {}).items()]:
+        body = body or {}
+        layers.append((profile, None, _set_values(body)))
+        for event, block in (body.get(EVENTS_KEY) or {}).items():
+            layers.append((profile, event, _set_values(block or {})))
+    return layers
+
+
+def _set_values(raw: dict) -> dict[str, Any]:
+    """Return a layer's flat settings without the ones that count as not set."""
+    return {
+        key: value
+        for key, value in _flatten_config(_settings(raw)).items()
+        if value is not None and _resolve_env_refs(str(value)).strip()
+    }

@@ -2,6 +2,7 @@ import click
 from dbt_ci.main import cli
 from dbt_ci.cli.common_options import common_options
 from dbt_ci.cli.config import make_config_callback
+from dbt_ci.cli.config.context import log_config_context
 from dbt_ci.cli.namespace import to_namespace
 from dbt_ci.utilities.logging import setup_logging
 from dbt_ci.commands.report.index import report
@@ -64,4 +65,5 @@ def report_cmd(**kwargs):
         dbt-ci report --pr-comment
     """
     setup_logging(to_namespace(kwargs).log_level)
+    log_config_context()
     return report(to_namespace(kwargs, command="report"))

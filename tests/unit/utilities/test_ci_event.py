@@ -245,7 +245,7 @@ class TestPushes:
             "CI_DEFAULT_BRANCH": "main",
         }
         assert detect_event(env=env).reason == (
-            "GitLab CI push to 'feature', not the default branch"
+            "GitLab CI push to 'feature', not the default branch 'main'"
         )
 
 

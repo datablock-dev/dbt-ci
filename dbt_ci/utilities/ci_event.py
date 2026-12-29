@@ -88,15 +88,7 @@ def detect_event(
     patterns) when any are given, and otherwise only when it is to the default branch.
     """
     env = os.environ if env is None else env
-    for detector in (
-        _github,
-        _gitlab,
-        _azure,
-        _bitbucket,
-        _circleci,
-        _buildkite,
-        _jenkins,
-    ):
+    for detector in _DETECTORS:
         found = detector(env)
         if found is None:
             continue
@@ -106,7 +98,10 @@ def detect_event(
         if kind == SCHEDULE:
             return CiEvent(SCHEDULE, f"{provider} scheduled run")
         if kind != PUSH or not branch:
-            return CiEvent(None, f"{provider} run that is neither a pull request nor a push")
+            return CiEvent(
+                None,
+                f"{provider} run that is neither a pull request nor a push{_trigger(env)}",
+            )
         if push_branches:
             return _match_push_branches(provider, branch, push_branches)
         default = base_branch or default_branch or _git_default_branch()
@@ -117,9 +112,31 @@ def detect_event(
                 "--base-ref, or --event push",
             )
         if branch != default:
-            return CiEvent(None, f"{provider} push to '{branch}', not the default branch")
+            return CiEvent(
+                None, f"{provider} push to '{branch}', not the default branch '{default}'"
+            )
         return CiEvent(PUSH, f"{provider} push to the default branch '{branch}'")
     return CiEvent(None, "no CI system detected")
+
+
+def run_kind(env: Mapping[str, str] | None = None) -> str | None:
+    """
+    Return what the CI system says the run is: pull-request, push, schedule or None.
+
+    Unlike detect_event, a push counts whatever its branch, and so does a pushed tag.
+    """
+    env = os.environ if env is None else env
+    found = next((found for detector in _DETECTORS if (found := detector(env))), None)
+    return found[1] if found else None
+
+
+def _trigger(env: Mapping[str, str]) -> str:
+    """Return what started the run, e.g. " (workflow_dispatch)", when it is worth naming."""
+    for variable in ("GITHUB_EVENT_NAME", "CI_PIPELINE_SOURCE", "BUILD_REASON"):
+        # A tag push is a "push" too, which would only confuse the sentence it ends
+        if env.get(variable) and env[variable] != "push":
+            return f" ({env[variable]})"
+    return ""
 
 
 def _match_push_branches(provider: str, branch: str, patterns: Sequence[str]) -> CiEvent:
@@ -252,6 +269,9 @@ def _jenkins(env: Mapping[str, str]) -> Detected | None:
     if env.get("CHANGE_ID"):
         return "Jenkins", PULL_REQUEST, None, None
     return "Jenkins", PUSH, env.get("BRANCH_NAME") or None, None
+
+
+_DETECTORS = (_github, _gitlab, _azure, _bitbucket, _circleci, _buildkite, _jenkins)
 
 
 def _git_default_branch() -> str | None:

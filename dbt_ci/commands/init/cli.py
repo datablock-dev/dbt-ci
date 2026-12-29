@@ -3,6 +3,7 @@ from dbt_ci.utilities.cache import CacheManager
 from dbt_ci.main import cli
 from dbt_ci.cli.common_options import common_options
 from dbt_ci.cli.config import make_config_callback
+from dbt_ci.cli.config.context import log_config_context
 from dbt_ci.cli.namespace import to_namespace
 from dbt_ci.utilities.logging import setup_logging
 from dbt_ci.commands.init.index import init
@@ -116,6 +117,7 @@ def init_cmd(**kwargs):
         dbt-ci init --state dbt/.dbtstate --reference-target production
     """
     setup_logging(to_namespace(kwargs).log_level)
+    log_config_context()
     args = to_namespace(kwargs, command="init")
     with CacheManager(args).track_report("init"):
         return init(args)

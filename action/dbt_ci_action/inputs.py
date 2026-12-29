@@ -22,6 +22,7 @@ COMMON_VALUE_FLAGS: Dict[str, str] = {
     "state": "--state",
     "config": "--config",
     "profile": "--profile",
+    "event": "--event",
     "runner": "--runner",
     "log-level": "--log-level",
 }

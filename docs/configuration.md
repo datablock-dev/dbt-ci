@@ -310,6 +310,32 @@ the commit `finalize` keeps a [per-commit copy](commands.md#finalize---finalize-
 it comes from git, or from `GITHUB_SHA`, `CI_COMMIT_SHA`, `BUILDKITE_COMMIT` or
 `CIRCLE_SHA1` without a usable checkout.
 
+##### Manual runs
+
+A run started by hand (`workflow_dispatch` on GitHub Actions, `web` on GitLab CI) is no
+event, so nothing under `on:` applies and `finalize` has no `artifacts-uri` from `push`. Name
+the event when such a run should behave like a deploy:
+
+```yaml
+# GitHub Actions, with the action
+- uses: datablock-dev/dbt-ci@v1
+  with:
+    profile: production
+    event: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && 'push' || '' }}
+    commands: |
+      init
+      run
+      finalize
+```
+
+`event: push` applies the `push` block whatever branch the run is on, and anyone who starts
+a run can pick the branch. The check on `github.ref` keeps a manual run on another branch
+from publishing over the production state.
+
+Anywhere else, pass `--event push` or set `DBT_CI_EVENT: push`. Every command logs the
+profile and the event it applied, and `finalize` warns when the config file has an
+`artifacts-uri` that this run missed.
+
 ##### Deploy branches
 
 Teams that deploy from more than the default branch, such as `main` plus `release/*`, or

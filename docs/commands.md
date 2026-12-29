@@ -724,6 +724,14 @@ was uploaded (no `--artifacts-uri`, no `--files`, a dry run, or a pull request t
 have published over the production state). A `manifest.json` left alone because a newer
 commit is already published is simply missing from `uploaded`.
 
+Without an `--artifacts-uri`, `finalize` uploads nothing, clears the cache and succeeds. It
+warns when the config file does set one that this run missed (on GitHub Actions also as an
+annotation on the run's page): under an `on:` block when the run was not recognised as an
+event, such as a manual run or a push to another branch, or under a profile when none is
+selected. The warning names the block and the flag that would apply it. Another event's
+block is not missed: a pull request doesn't warn about `push`, nor a push about
+`pull-request`. `--event none` never warns about an `on:` block.
+
 `--clean-ephemeral` runs before the upload, so a missing manifest or a failed upload
 doesn't leave the CI datasets behind. If the cleanup itself fails, the artifacts are
 still uploaded, the step fails, and the cache is kept so a re-run can retry the cleanup.

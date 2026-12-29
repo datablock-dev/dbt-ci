@@ -51,6 +51,10 @@ inputs:
     description: Profile from the config file's `profiles` section to apply (`--profile`).
     required: false
     default: ""
+  event:
+    description: "Which `on:` block of the config file applies: `pull-request`, `push`, `schedule` or `none` (`--event`). Detected from the workflow's trigger when empty; set it to `push` for a manual run that should publish like a deploy."
+    required: false
+    default: ""
   runner:
     description: "How dbt is executed: `dbt` (in-process, default), `local`, `docker` or `bash`."
     required: false
