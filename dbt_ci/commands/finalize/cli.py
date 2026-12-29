@@ -2,6 +2,7 @@ import logging
 import click
 from dbt_ci.utilities.cache import CacheManager
 from dbt_ci.main import cli
+from dbt_ci.cli.config.context import log_config_context
 from dbt_ci.cli.namespace import to_namespace
 from dbt_ci.cli.config import make_config_callback
 from dbt_ci.utilities.logging import setup_logging
@@ -84,6 +85,7 @@ def finalize_cmd(**kwargs):
         dbt-ci finalize --artifacts-uri gs://my-bucket/dbt-ci-prs/{pr}/
     """
     setup_logging(to_namespace(kwargs).log_level)
+    log_config_context()
     args = to_namespace(kwargs, command="finalize")
     if getattr(args, "clean_ephemeral", False):
         logger.warning(

@@ -3,6 +3,7 @@ from dbt_ci.utilities.cache import CacheManager
 from dbt_ci.main import cli
 from dbt_ci.cli.common_options import common_options
 from dbt_ci.utilities.logging import setup_logging
+from dbt_ci.cli.config.context import log_config_context
 from dbt_ci.cli.namespace import to_namespace
 from dbt_ci.commands.ephemeral.index import ephemeral
 from dbt_ci.commands.ephemeral.destroy import destroy
@@ -23,6 +24,7 @@ keep_env_option = click.option(
 def run_create(kwargs: dict) -> None:
     """Create the ephemeral environment from the given CLI options."""
     setup_logging(to_namespace(kwargs).log_level)
+    log_config_context()
     args = to_namespace(kwargs, command="ephemeral")
     with CacheManager(args).track_report("ephemeral"):
         ephemeral(args)
@@ -92,4 +94,5 @@ def ephemeral_destroy_cmd(**kwargs):
         dbt-ci ephemeral destroy --dry-run   # list what would be dropped
     """
     setup_logging(to_namespace(kwargs).log_level)
+    log_config_context()
     destroy(to_namespace(kwargs, command="ephemeral"))

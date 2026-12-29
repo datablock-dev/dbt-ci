@@ -102,6 +102,7 @@ empty pass nothing, so the config file (found in the working directory or the
 | `state` | | `--state` |
 | `config` | | `--config` |
 | `profile` | | `--profile`: a profile from the config file's `profiles` section |
+| `event` | Detected | `--event` (`pull-request`, `push`, `schedule`, `none`): which [`on:` block](configuration.md#settings-per-ci-event) applies, e.g. `push` for a [manual run](configuration.md#manual-runs) that should publish like a deploy |
 | `runner` | | `--runner` (`dbt`, `local`, `docker`, `bash`) |
 | `defer` | `false` | `--defer` |
 | `log-level` | | `--log-level` |

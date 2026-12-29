@@ -480,3 +480,22 @@ def config_provenance(ctx) -> dict[str, Any]:
 def config_event(ctx: click.Context | None) -> tuple[str | None, str] | None:
     """Return the event (name, reason) the config was resolved for, or None if it wasn't."""
     return ctx.meta.get(_CTX_EVENT_KEY) if ctx is not None else None
+
+
+def settings_layers(ctx: click.Context) -> list[tuple[str | None, str | None, dict[str, Any]]]:
+    """
+    Return the config file's layers as (profile, event, flat settings), applied or not.
+
+    The top level has neither a profile nor an event; its `on:` blocks have no profile.
+    """
+    loaded = ctx.meta.get(_CTX_RAW_KEY)
+    if loaded is None:
+        return []
+    _, raw = loaded
+    layers: list[tuple[str | None, str | None, dict[str, Any]]] = []
+    for profile, body in [(None, raw), *(raw.get("profiles") or {}).items()]:
+        body = body or {}
+        layers.append((profile, None, _flatten_config(_settings(body))))
+        for event, block in (body.get(EVENTS_KEY) or {}).items():
+            layers.append((profile, event, _flatten_config(_settings(block or {}))))
+    return layers

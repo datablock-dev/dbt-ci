@@ -106,7 +106,10 @@ def detect_event(
         if kind == SCHEDULE:
             return CiEvent(SCHEDULE, f"{provider} scheduled run")
         if kind != PUSH or not branch:
-            return CiEvent(None, f"{provider} run that is neither a pull request nor a push")
+            return CiEvent(
+                None,
+                f"{provider} run that is neither a pull request nor a push{_trigger(env)}",
+            )
         if push_branches:
             return _match_push_branches(provider, branch, push_branches)
         default = base_branch or default_branch or _git_default_branch()
@@ -117,9 +120,20 @@ def detect_event(
                 "--base-ref, or --event push",
             )
         if branch != default:
-            return CiEvent(None, f"{provider} push to '{branch}', not the default branch")
+            return CiEvent(
+                None, f"{provider} push to '{branch}', not the default branch '{default}'"
+            )
         return CiEvent(PUSH, f"{provider} push to the default branch '{branch}'")
     return CiEvent(None, "no CI system detected")
+
+
+def _trigger(env: Mapping[str, str]) -> str:
+    """Return what started the run, e.g. " (workflow_dispatch)", when it is worth naming."""
+    for variable in ("GITHUB_EVENT_NAME", "CI_PIPELINE_SOURCE", "BUILD_REASON"):
+        # A tag push is a "push" too, which would only confuse the sentence it ends
+        if env.get(variable) and env[variable] != "push":
+            return f" ({env[variable]})"
+    return ""
 
 
 def _match_push_branches(provider: str, branch: str, patterns: Sequence[str]) -> CiEvent:

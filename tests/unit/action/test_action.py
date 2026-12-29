@@ -98,6 +98,12 @@ class TestFlags:
         assert flags_for(("init",), inputs) == []
         assert flags_for(("run",), {"skip-test-only-changes": "false"}) == []
 
+    def test_event_is_passed_to_every_command(self):
+        """The event input applies to every command, so all of them read the same block."""
+        for command in (("init",), ("run",), ("report",), ("finalize",), ("ephemeral", "destroy")):
+            assert flags_for(command, {"event": "push"}) == ["--event", "push"]
+        assert flags_for(("run",), {"event": ""}) == []
+
     def test_profile_is_passed_to_every_command(self):
         """The profile input applies to every command, like --config."""
         for command in (("init",), ("run",), ("report",), ("ephemeral", "destroy")):
